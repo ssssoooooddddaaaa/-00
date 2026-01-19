@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>角色档案 | 詹薪</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon-blue': '#00f3ff',
+                        'neon-purple': '#bc13fe',
+                        'neon-green': '#0aff0a',
+                        'neon-gold': '#ffd700',
+                        'dark-bg': '#050b14',
+                        'panel-bg': 'rgba(16, 24, 39, 0.85)',
+                    },
+                    fontFamily: {
+                        'tech': ['Orbitron', 'sans-serif'],
+                        'ui': ['Rajdhani', 'sans-serif'],
+                        'body': ['Noto Sans SC', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-blue': '0 0 10px #00f3ff, 0 0 20px #00f3ff33',
+                        'neon-purple': '0 0 10px #bc13fe, 0 0 20px #bc13fe33',
+                        'neon-gold': '0 0 10px #ffd700, 0 0 20px #ffd70033',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'scanline': 'scanline 8s linear infinite',
+                        'blink': 'blink 1s step-end infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        scanline: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100%)' },
+                        },
+                        blink: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050b14;
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b; 
+            border: 1px solid #00f3ff;
+            border-radius: 4px;
+        }
+
+        /* Tech Borders */
+        .tech-border {
+            position: relative;
+            background: rgba(16, 24, 39, 0.6);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            backdrop-filter: blur(5px);
+            clip-path: polygon(
+                0 10px, 10px 0, 
+                calc(100% - 10px) 0, 100% 10px, 
+                100% calc(100% - 10px), calc(100% - 10px) 100%, 
+                10px 100%, 0 calc(100% - 10px)
+            );
+        }
+        
+        .tech-border::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border: 1px solid transparent;
+            mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .corner-accent {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border: 2px solid #00f3ff;
+            transition: all 0.3s ease;
+        }
+        .corner-tl { top: 0; left: 0; border-right: none; border-bottom: none; }
+        .corner-tr { top: 0; right: 0; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: 0; left: 0; border-right: none; border-top: none; }
+        .corner-br { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+        .hover-card:hover .corner-accent {
+            width: 100%;
+            height: 100%;
+            opacity: 0.5;
+        }
+
+        /* Glitch Effect Text */
+        .glitch-text {
+            position: relative;
+        }
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #050b14;
+        }
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -1px 0 #bc13fe;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -1px 0 #00f3ff;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(12px, 9999px, 5px, 0); }
+            5% { clip: rect(85px, 9999px, 34px, 0); }
+            10% { clip: rect(6px, 9999px, 92px, 0); }
+            15% { clip: rect(54px, 9999px, 2px, 0); }
+            20% { clip: rect(22px, 9999px, 56px, 0); }
+            100% { clip: rect(67px, 9999px, 21px, 0); }
+        }
+        @keyframes glitch-anim2 {
+            0% { clip: rect(2px, 9999px, 85px, 0); }
+            5% { clip: rect(64px, 9999px, 12px, 0); }
+            10% { clip: rect(33px, 9999px, 54px, 0); }
+            15% { clip: rect(98px, 9999px, 3px, 0); }
+            20% { clip: rect(12px, 9999px, 78px, 0); }
+            100% { clip: rect(45px, 9999px, 92px, 0); }
+        }
+
+        .skill-bar-fill {
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .skill-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; bottom: 0; width: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transform: translateX(-100%);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            100% { transform: translateX(100%); }
+        }
+        
+        /* AI Terminal Specific Styles */
+        .markdown-content ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 0.5rem; }
+        .markdown-content li { margin-bottom: 0.25rem; }
+        .markdown-content strong { color: #00f3ff; }
+        .cursor-blink::after {
+            content: '_';
+            animation: blink 1s step-end infinite;
+        }
+    </style>
+</head>
+<body class="font-body min-h-screen relative selection:bg-neon-purple selection:text-white">
+
+    <header class="fixed top-0 w-full z-50 bg-dark-bg/90 backdrop-blur-md border-b border-white/10 h-16 flex items-center justify-between px-6">
+        <div class="flex items-center gap-4">
+            <div class="h-10 w-10 bg-gradient-to-br from-neon-purple to-neon-blue rounded-md flex items-center justify-center animate-pulse-slow">
+                <i data-lucide="gamepad-2" class="text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-tech text-lg text-white tracking-widest">玩家: 詹 薪</h1>
+                <div class="flex items-center gap-2 text-xs font-ui text-gray-400">
+                    <span class="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                    <span>在线 | 等级 30</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="hidden md:flex gap-8 font-ui tracking-wider text-sm">
+            <a href="#profile" class="hover:text-neon-blue transition-colors">/// 档案</a>
+            <a href="#stats" class="hover:text-neon-blue transition-colors">/// 属性</a>
+            <a href="#quest-log" class="hover:text-neon-blue transition-colors">/// 任务日志</a>
+            <a href="#inventory" class="hover:text-neon-blue transition-colors">/// 物品栏</a>
+        </nav>
+
+        <div class="flex items-center gap-4">
+             <div class="text-xs text-gray-500 font-tech tracking-wider hidden sm:block">
+                SYSTEM: ONLINE
+             </div>
+        </div>
+    </header>
+
+    <main class="pt-24 pb-20 container mx-auto px-4 md:px-8 max-w-7xl">
+
+        <section id="profile" class="mb-16">
+            <div class="space-y-6">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-4xl md:text-6xl font-tech font-bold text-white glitch-text mb-2" data-text="詹 薪">詹 薪</h2>
+                        <div class="flex flex-wrap gap-4 text-sm md:text-base font-ui text-gray-300">
+                            <span class="bg-neon-gold/10 border border-neon-gold/50 px-3 py-1 rounded text-neon-gold flex items-center gap-2">
+                                <i data-lucide="calculator" class="w-3 h-3"></i> 职业: 会计师 
+                            </span>
+                            <span class="text-gray-500 self-center"> // 双修职业 // </span>
+                            <span class="bg-neon-blue/10 border border-neon-blue/50 px-3 py-1 rounded text-neon-blue flex items-center gap-2">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i> 职业: 特效师 
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex gap-6 text-center bg-gray-900/50 p-3 rounded border border-gray-800">
+                        <div>
+                            <div class="text-[10px] text-gray-500 font-ui uppercase">HP (Coffee)</div>
+                            <div class="text-neon-green font-mono text-sm">100%</div>
+                        </div>
+                        <div class="w-px bg-gray-700 h-full"></div>
+                        <div>
+                            <div class="text-[10px] text-gray-500 font-ui uppercase">MP (Idea)</div>
+                            <div class="text-neon-blue font-mono text-sm">FULL</div>
+                        </div>
+                        <div class="w-px bg-gray-700 h-full"></div>
+                        <div>
+                            <div class="text-[10px] text-gray-500 font-ui uppercase">EXP</div>
+                            <div class="text-neon-gold font-mono text-sm">7 YRS</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tech-border p-6 relative">
+                    <div class="corner-accent corner-tl"></div>
+                    <div class="corner-accent corner-tr"></div>
+                    <div class="corner-accent corner-bl"></div>
+                    <div class="corner-accent corner-br"></div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 divide-y md:divide-y-0 md:divide-x divide-gray-700/50">
+                        
+                        <div class="pr-0 md:pr-4">
+                            <h3 class="text-neon-blue font-bold mb-3 flex items-center gap-2 text-sm uppercase tracking-wider">
+                                <i data-lucide="terminal" class="w-4 h-4"></i> 系统简介 (System Log)
+                            </h3>
+                            <p class="text-gray-300 text-sm leading-relaxed">
+                                双职业混合角色。早期存档为<span class="text-neon-gold">会计师</span>（精确、风控），中期转职<span class="text-neon-blue">特效设计师</span>（创意、视觉）。
+                                <br><br>
+                                拥有独特的资源策划视野：既能手搓酷炫粒子特效，又能用Excel精准控制美术资产成本与排期。
+                            </p>
+                        </div>
+
+                        <div class="pt-6 md:pt-0 md:px-4">
+                            <h3 class="text-neon-green font-bold mb-3 flex items-center gap-2 text-sm uppercase tracking-wider">
+                                <i data-lucide="signal" class="w-4 h-4"></i> 通讯链路 (Contact)
+                            </h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center gap-3 group">
+                                    <div class="w-8 h-8 rounded bg-gray-800/50 flex items-center justify-center text-neon-gold group-hover:bg-neon-gold group-hover:text-black transition-colors">
+                                        <i data-lucide="phone" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] text-gray-500 uppercase">Phone</div>
+                                        <div class="text-white font-mono text-sm select-all">18706861545</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3 group">
+                                    <div class="w-8 h-8 rounded bg-gray-800/50 flex items-center justify-center text-neon-blue group-hover:bg-neon-blue group-hover:text-black transition-colors">
+                                        <i data-lucide="mail" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] text-gray-500 uppercase">Email</div>
+                                        <div class="text-white font-mono text-sm select-all">494322952@qq.com</div>
+                                    </div>
+                                </div>
+                                 <div class="flex items-center gap-3 group">
+                                    <div class="w-8 h-8 rounded bg-gray-800/50 flex items-center justify-center text-purple-400 group-hover:bg-purple-400 group-hover:text-black transition-colors">
+                                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] text-gray-500 uppercase">Base</div>
+                                        <div class="text-white font-mono text-sm">中国 · 深圳</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-6 md:pt-0 md:pl-4">
+                            <h3 class="text-neon-purple font-bold mb-3 flex items-center gap-2 text-sm uppercase tracking-wider">
+                                <i data-lucide="book-open" class="w-4 h-4"></i> 教育背景 (Education)
+                            </h3>
+                            <div class="space-y-3">
+                                <div class="bg-gray-800/30 p-3 rounded border-l-2 border-neon-purple hover:bg-gray-800/50 transition-colors">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="font-bold text-white text-sm">中国人民大学</span>
+                                        <span class="text-[10px] font-mono text-neon-purple bg-neon-purple/10 px-1.5 py-0.5 rounded">2022-2025</span>
+                                    </div>
+                                    <div class="text-xs text-gray-400">设计艺术学 | 在职硕士</div>
+                                </div>
+
+                                <div class="bg-gray-800/30 p-3 rounded border-l-2 border-gray-500 hover:border-neon-gold hover:bg-gray-800/50 transition-colors">
+                                    <div class="flex justify-between items-center mb-1">
+                                        <span class="font-bold text-white text-sm">陕西科技大学</span>
+                                        <span class="text-[10px] font-mono text-gray-500">2013-2017</span>
+                                    </div>
+                                    <div class="text-xs text-gray-400">会计学 | 本科</div>
+                                    <div class="mt-1 text-[10px] text-neon-gold/80 flex items-center gap-1">
+                                        <i data-lucide="award" class="w-3 h-3"></i> 陕西省轮滑花式刹停冠军
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="stats" class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+            
+            <div class="tech-border p-6 hover-card group">
+                <div class="corner-accent corner-tl"></div><div class="corner-accent corner-tr"></div>
+                <div class="corner-accent corner-bl"></div><div class="corner-accent corner-br"></div>
+                
+                <h3 class="text-2xl font-tech text-neon-blue mb-6 flex items-center gap-2">
+                    <i data-lucide="bar-chart-2"></i> 属性面板
+                </h3>
+                
+                <div class="space-y-5" id="skill-bars-container">
+                    <div>
+                        <div class="flex justify-between text-sm font-ui mb-1">
+                            <span class="text-neon-gold">财务分析</span>
+                            <span>92%</span>
+                        </div>
+                        <div class="h-3 bg-gray-800 rounded-sm border border-gray-700 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-yellow-600 to-neon-gold skill-bar-fill w-0" data-width="92%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm font-ui mb-1">
+                            <span class="text-neon-blue">特效软件熟练度</span>
+                            <span>88%</span>
+                        </div>
+                        <div class="h-3 bg-gray-800 rounded-sm border border-gray-700 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-blue-600 to-neon-blue skill-bar-fill w-0" data-width="88%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm font-ui mb-1">
+                            <span class="text-neon-purple">创意发散</span>
+                            <span>85%</span>
+                        </div>
+                        <div class="h-3 bg-gray-800 rounded-sm border border-gray-700 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-purple-600 to-neon-purple skill-bar-fill w-0" data-width="85%"></div>
+                        </div>
+                    </div>
+                     <div>
+                        <div class="flex justify-between text-sm font-ui mb-1">
+                            <span class="text-neon-green">管线搭建</span>
+                            <span>80%</span>
+                        </div>
+                        <div class="h-3 bg-gray-800 rounded-sm border border-gray-700 overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-green-600 to-neon-green skill-bar-fill w-0" data-width="80%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tech-border p-6 hover-card relative overflow-hidden">
+                <div class="absolute inset-0 opacity-10 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/circuit-board.png')]"></div>
+                <div class="corner-accent corner-tl"></div><div class="corner-accent corner-tr"></div>
+                <div class="corner-accent corner-bl"></div><div class="corner-accent corner-br"></div>
+
+                <h3 class="text-2xl font-tech text-neon-purple mb-6 flex items-center gap-2">
+                    <i data-lucide="network"></i> 技能树
+                </h3>
+
+                <div class="grid grid-cols-2 gap-4 h-full">
+                    <div class="space-y-3">
+                        <div class="text-neon-gold font-bold text-sm border-b border-neon-gold/30 pb-1 mb-2">被动技能: 会计师</div>
+                        
+                        <div class="flex items-center gap-2 group cursor-pointer">
+                            <div class="w-8 h-8 rounded bg-gray-800 border border-neon-gold flex items-center justify-center group-hover:bg-neon-gold group-hover:text-black transition-colors">
+                                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs text-gray-300">Excel / 数据分析</span>
+                        </div>
+                        <div class="flex items-center gap-2 group cursor-pointer">
+                            <div class="w-8 h-8 rounded bg-gray-800 border border-neon-gold flex items-center justify-center group-hover:bg-neon-gold group-hover:text-black transition-colors">
+                                <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs text-gray-300">成本控制</span>
+                        </div>
+                        <div class="flex items-center gap-2 group cursor-pointer">
+                            <div class="w-8 h-8 rounded bg-gray-800 border border-neon-gold flex items-center justify-center group-hover:bg-neon-gold group-hover:text-black transition-colors">
+                                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs text-gray-300">审计与税务</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="text-neon-blue font-bold text-sm border-b border-neon-blue/30 pb-1 mb-2">主动技能: 特效师</div>
+                        
+                        <div class="flex items-center gap-2 group cursor-pointer">
+                            <div class="w-8 h-8 rounded bg-gray-800 border border-neon-blue flex items-center justify-center group-hover:bg-neon-blue group-hover:text-black transition-colors">
+                                <i data-lucide="boxes" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs text-gray-300">Unity & UE4/5</span>
+                        </div>
+                        <div class="flex items-center gap-2 group cursor-pointer">
+                            <div class="w-8 h-8 rounded bg-gray-800 border border-neon-blue flex items-center justify-center group-hover:bg-neon-blue group-hover:text-black transition-colors">
+                                <i data-lucide="zap" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs text-gray-300">粒子系统</span>
+                        </div>
+                        <div class="flex items-center gap-2 group cursor-pointer">
+                            <div class="w-8 h-8 rounded bg-gray-800 border border-neon-blue flex items-center justify-center group-hover:bg-neon-blue group-hover:text-black transition-colors">
+                                <i data-lucide="palette" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs text-gray-300">ShaderGraph / ASE</span>
+                        </div>
+                         <div class="flex items-center gap-2 group cursor-pointer">
+                            <div class="w-8 h-8 rounded bg-gray-800 border border-neon-blue flex items-center justify-center group-hover:bg-neon-blue group-hover:text-black transition-colors">
+                                <i data-lucide="bot" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs text-gray-300">AIGC 辅助工具</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="quest-log" class="mb-16">
+            <h2 class="text-3xl font-tech text-white mb-8 border-l-4 border-neon-green pl-4"> 任务日志 (履历)</h2>
+            
+            <div class="space-y-6 relative before:absolute before:left-4 before:top-0 before:h-full before:w-0.5 before:bg-gray-700">
+                
+                <div class="relative pl-12">
+                    <div class="absolute left-[9px] top-2 w-4 h-4 rounded-full bg-neon-green shadow-[0_0_10px_#0aff0a]"></div>
+                    <div class="tech-border p-5 group hover:bg-white/5 transition-colors">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-2">
+                            <h3 class="text-xl font-bold text-white group-hover:text-neon-green transition-colors">资源策划</h3>
+                            <span class="text-sm font-mono text-neon-green">2024.5 - 至今</span>
+                        </div>
+                        <h4 class="text-gray-400 mb-3 font-ui">上海光爪网络深圳分公司 (Tencent Partner) | 参与项目: FF14 水晶世界</h4>
+                        <ul class="list-disc list-inside text-sm text-gray-300 space-y-2 marker:text-neon-green">
+                            <li><span class="text-white font-bold">资源管线搭建：</span>梳理构建手游美术资产的配置逻辑，协助建立高效的美术生产管线 (Pipeline)。</li>
+                            <li><span class="text-white font-bold">全量资源整合：</span>整理FF14端游全量特效资源，为关卡、系统、玩法线输出精准的美术需求表。</li>
+                            <li><span class="text-white font-bold">引擎验收与优化：</span>验收手游场景、模型、动作、特效等资源在UE引擎中的配置正确性，建立全量资产查询表。</li>
+                            <li><span class="text-white font-bold">剧情还原保障：</span>对比端手游大量过场动画资源以确保剧情还原度，参与验收及协助修复动画Bug。</li>
+                            <li><span class="text-white font-bold">跨部门协同：</span>与策划组对接需求优先级，协助美术部门完成复杂的排期管理。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="relative pl-12">
+                    <div class="absolute left-[11px] top-2 w-3 h-3 rounded-full bg-neon-blue border border-gray-900"></div>
+                    <div class="tech-border p-5 opacity-80 hover:opacity-100 transition-opacity">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-2">
+                            <h3 class="text-xl font-bold text-white">特效设计师</h3>
+                            <span class="text-sm font-mono text-gray-400">2023.5 - 2024.4</span>
+                        </div>
+                        <h4 class="text-gray-400 mb-3 font-ui">北京盖娅互娱 | 参与项目: 山海异闻录妖错图</h4>
+                        <ul class="list-disc list-inside text-sm text-gray-300 space-y-2 marker:text-neon-blue">
+                            <li>使用 Unity 引擎全流程制作手游项目特效，涵盖人物技能打击感设计与过场动画表现。</li>
+                            <li>负责项目上线前的特效资源深度管理，执行性能优化与版本迭代。</li>
+                            <li>主导特效Bug测试及修复工作，确保美术资源在移动端的稳定性。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="relative pl-12">
+                    <div class="absolute left-[11px] top-2 w-3 h-3 rounded-full bg-neon-blue border border-gray-900"></div>
+                    <div class="tech-border p-5 opacity-80 hover:opacity-100 transition-opacity">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-2">
+                            <h3 class="text-xl font-bold text-white">特效设计师</h3>
+                            <span class="text-sm font-mono text-gray-400">2021.1 - 2023.4</span>
+                        </div>
+                        <h4 class="text-gray-400 mb-3 font-ui">完美世界 | 参与项目: 完美世界国际版 / 赤壁</h4>
+                        <ul class="list-disc list-inside text-sm text-gray-300 space-y-2 marker:text-neon-blue">
+                            <li>使用自研引擎制作端游特效，范围包括：主角/怪物技能、飞行器、武器、2D界面及老旧技能翻新。</li>
+                            <li><span class="text-neon-gold font-bold">核心成就：</span>尤其擅长时装特效制作，经手的盲盒系列时装备受玩家好评，曾创下<span class="text-white">日销售额50余万元</span>的纪录。</li>
+                            <li>负责复杂场景下的粒子效果调优，提升了游戏的整体视觉冲击力。</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="relative pl-12">
+                    <div class="absolute left-[11px] top-2 w-3 h-3 rounded-full bg-neon-gold border border-gray-900"></div>
+                    <div class="tech-border p-5 opacity-60 hover:opacity-100 transition-opacity grayscale hover:grayscale-0">
+                        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-2">
+                            <h3 class="text-xl font-bold text-white">会计师</h3>
+                            <span class="text-sm font-mono text-gray-400">2017.9 - 2020.9</span>
+                        </div>
+                        <h4 class="text-gray-400 mb-3 font-ui">白河县水利局</h4>
+                        <ul class="list-disc list-inside text-sm text-gray-300 space-y-2 marker:text-neon-gold">
+                            <li>负责单位预决算报表编制、账务票据处理及工资申报工作。</li>
+                            <li>管理水利项目资金申报，培养了极强的数据敏感度与合规意识，为后来从事资源策划打下逻辑基础。</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch" id="inventory">
+            
+            <section class="flex flex-col h-full">
+                <h2 class="text-2xl font-tech text-white mb-6 flex items-center gap-2">
+                    <i data-lucide="backpack"></i> 物品栏 (爱好)
+                </h2>
+                <div class="flex flex-col gap-4">
+                    
+                    <div class="bg-gray-800/50 p-4 border border-gray-700 hover:border-neon-purple hover:bg-gray-800 transition-all rounded group cursor-pointer relative overflow-hidden h-40 flex flex-col justify-between" onclick="window.open(this.querySelector('img').src, '_blank')">
+                        
+                        <img src="http://photocq.photo.store.qq.com/psc?/V133iY6Q2IBAMR/N6ix9ropXhYRy3eob.4Aq2eEWvhMNZnu0pLQ8Gv*iwD4KDjiqefTvpHhQtj69BFC8Cddqy8FQm1Z8VVyodlqHw!!/b&bo=gAJUAwAAAAAFF.E!&rf=viewer_4&t=5=请替换为证书链接" 
+                             alt="轮滑证书" 
+                             class="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:opacity-40 transition-all duration-500">
+                        
+                        <div class="absolute top-0 right-0 p-1 opacity-50 group-hover:opacity-100 transition-opacity">
+                            <i data-lucide="trophy" class="w-3 h-3 text-neon-gold animate-pulse"></i>
+                        </div>
+
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-2 mb-1">
+                                <i data-lucide="image" class="w-5 h-5 text-neon-purple group-hover:scale-110 transition-transform"></i>
+                                <h4 class="font-bold text-white text-sm">轮滑</h4>
+                            </div>
+                            <p class="text-xs text-gray-400 italic mb-2">省赛第一名 (花式刹停)</p>
+                        </div>
+                        
+                        <div class="relative z-10 flex flex-wrap gap-1 mt-auto">
+                            <span class="text-[11px] border border-neon-green/30 text-neon-green px-1.5 py-0.5 rounded bg-neon-green/10 font-tech tracking-wider">耐力属性 MAX</span>
+                            <span class="text-[11px] border border-neon-blue/30 text-neon-blue px-1.5 py-0.5 rounded bg-neon-blue/10 font-tech tracking-wider">敏捷属性 MAX</span>
+                        </div>
+                    </div>
+
+                     <a href="http://xhslink.com/o/8OKRTJsjEwJ" target="_blank" class="block bg-gray-800/50 p-4 border border-gray-700 hover:border-neon-purple hover:bg-gray-800 transition-all rounded group cursor-pointer relative overflow-hidden h-40 flex flex-col justify-between">
+                        
+                        <img src="http://photogzmaz.photo.store.qq.com/psc?/V133iY6Q1UySl7/LiySpxowE0yeWXwBdXN*SbUAHMdoudqW11XkY916KUIlE8mqQV1ovWsudUnOrTWp1nI6kfApw8gx9avNRPFNEOvp*qW2HRFpdcnffpZqenM!/b&bo=gQIdAYECHQEDFzI!&rf=viewer_4&t=5" 
+                             alt="Cosplay背景" 
+                             class="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:opacity-40 transition-all duration-500">
+
+                        <div class="absolute top-0 right-0 p-1 opacity-50 group-hover:opacity-100 transition-opacity">
+                            <i data-lucide="external-link" class="w-3 h-3 text-neon-purple"></i>
+                        </div>
+                        
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-2 mb-1">
+                                <i data-lucide="skull" class="w-5 h-5 text-pink-500 group-hover:scale-110 transition-transform"></i>
+                                <h4 class="font-bold text-white text-sm">Cosplay</h4>
+                            </div>
+                            <p class="text-xs text-gray-400 italic mb-2">"We are Assassins..."</p>
+                        </div>
+                        
+                        <div class="relative z-10 flex flex-wrap gap-1 mt-auto">
+                            <span class="text-[11px] border border-pink-500/30 text-pink-300 px-1.5 py-0.5 rounded bg-pink-500/10">审美能力</span>
+                            <span class="text-[11px] border border-pink-500/30 text-pink-300 px-1.5 py-0.5 rounded bg-pink-500/10">角色理解</span>
+                            <span class="text-[11px] border border-pink-500/30 text-pink-300 px-1.5 py-0.5 rounded bg-pink-500/10">团队协作</span>
+                        </div>
+                    </a>
+
+                     <a href="http://xhslink.com/o/7WJCMWIQQLY" target="_blank" class="block bg-gray-800/50 p-4 border border-gray-700 hover:border-neon-purple hover:bg-gray-800 transition-all rounded group cursor-pointer relative overflow-hidden h-40 flex flex-col justify-between">
+                        
+                        <img src="http://photogzmaz.photo.store.qq.com/psc?/V52oyznP16uBbZ0vUS6C3vcI083ZvDsA/LiySpxowE0yeWXwBdXN*SecJQQFjSvG1o7Y7lXkampbytnC328IP3gmbAegK0xLuYGdqg*QQEKsN2*X.be7qwF1m24ic8MtrEzrhdcM*V38!/b&bo=kg85BpIPOQYHNxY!&rf=viewer_4&t=5" 
+                             alt="手工背景" 
+                             class="absolute inset-0 w-full h-full object-cover opacity-20 group-hover:opacity-40 transition-all duration-500">
+
+                        <div class="absolute top-0 right-0 p-1 opacity-50 group-hover:opacity-100 transition-opacity">
+                            <i data-lucide="external-link" class="w-3 h-3 text-neon-purple"></i>
+                        </div>
+                        
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-2 mb-1">
+                                <i data-lucide="sword" class="w-5 h-5 text-yellow-500 group-hover:scale-110 transition-transform"></i>
+                                <h4 class="font-bold text-white text-sm">手工制作</h4>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">最新掉落: 手搓匕首</p>
+                        </div>
+
+                         <div class="relative z-10 flex flex-wrap gap-1 mt-2">
+                            <span class="text-[11px] border border-yellow-500/30 text-yellow-300 px-1.5 py-0.5 rounded bg-yellow-500/10">3D建模</span>
+                            <span class="text-[11px] border border-yellow-500/30 text-yellow-300 px-1.5 py-0.5 rounded bg-yellow-500/10">EVA材料裁剪粘合</span>
+                            <span class="text-[11px] border border-yellow-500/30 text-yellow-300 px-1.5 py-0.5 rounded bg-yellow-500/10">丙烯涂料上色</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <section class="flex flex-col h-full">
+                <h2 class="text-2xl font-tech text-white mb-6 flex items-center gap-2">
+                    <i data-lucide="door-open"></i> 传送门 (作品集)
+                </h2>
+                <div class="flex flex-col gap-4 h-full">
+
+                    <a href="https://www.magesbox.com/member/18790" target="_blank" class="flex-1 flex items-center justify-between group relative overflow-hidden bg-gray-900 border border-neon-blue p-4 hover:shadow-neon-blue transition-all">
+                        <div class="absolute inset-0 bg-neon-blue/10 translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-300"></div>
+                        <div class="flex items-center gap-4 relative z-10">
+                            <i data-lucide="box" class="text-neon-blue"></i>
+                            <div>
+                                <div class="font-bold text-white">UNITY 作品集</div>
+                                <div class="text-xs text-gray-400">Magesbox 个人主页</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="text-white relative z-10"></i>
+                    </a>
+
+                    <a href="https://www.bilibili.com/video/BV1xy4y1e75f" target="_blank" class="flex-1 flex items-center justify-between group relative overflow-hidden bg-gray-900 border border-neon-blue p-4 hover:shadow-neon-blue transition-all">
+                        <div class="absolute inset-0 bg-neon-blue/10 translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-300"></div>
+                        <div class="flex items-center gap-4 relative z-10">
+                            <i data-lucide="gamepad" class="text-neon-blue"></i>
+                            <div>
+                                <div class="font-bold text-white">UE4 特效演示</div>
+                                <div class="text-xs text-gray-400">Bilibili 视频</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="text-white relative z-10"></i>
+                    </a>
+
+                    <a href="https://www.bilibili.com/video/BV1of4y1v7BR" target="_blank" class="flex-1 flex items-center justify-between group relative overflow-hidden bg-gray-900 border border-purple-500 p-4 hover:shadow-neon-purple transition-all">
+                        <div class="absolute inset-0 bg-purple-500/10 translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-300"></div>
+                        <div class="flex items-center gap-4 relative z-10">
+                            <i data-lucide="pen-tool" class="text-purple-500"></i>
+                            <div>
+                                <div class="font-bold text-white">2D 手绘特效</div>
+                                <div class="text-xs text-gray-400">Bilibili 视频</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="text-white relative z-10"></i>
+                    </a>
+                    
+                    <a href="https://beamish-melomakarona-8c04dc.netlify.app/" target="_blank" class="flex-1 flex items-center justify-between group relative overflow-hidden bg-gray-900 border border-neon-gold p-4 hover:shadow-neon-gold transition-all">
+                        <div class="absolute inset-0 bg-neon-gold/10 translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-300"></div>
+                        <div class="flex items-center gap-4 relative z-10">
+                            <i data-lucide="bar-chart-2" class="text-neon-gold"></i>
+                            <div>
+                                <div class="font-bold text-white">亚马逊可视化数据分析系统</div>
+                                <div class="text-xs text-gray-400">Gemini 3 制作</div>
+                            </div>
+                        </div>
+                        <i data-lucide="chevron-right" class="text-white relative z-10"></i>
+                    </a>
+
+                    <a href="https://wine-tau-82.vercel.app/" target="_blank" class="flex-1 flex items-center justify-between group relative overflow-hidden bg-gray-900 border border-neon-green p-4 hover:shadow-neon-green transition-all">
+                        <div class="absolute inset-0 bg-neon-green/10 translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-300"></div>
+                        <div class="flex items-center gap-4 relative z-10">
+                            <i data-lucide="hand" class="text-neon-green"></i>
+                            <div>
+                                <div class="font-bold text-white">手势互动弹幕游戏</div>
+                                <div class="text-xs text-gray-400">Gemini 3 制作</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 relative z-10">
+                            <i data-lucide="chevron-right" class="text-white"></i>
+                        </div>
+                    </a>
+
+                </div>
+            </section>
+        </div>
+
+        <section id="game-stats" class="mt-16">
+            <h2 class="text-2xl font-tech text-white mb-6 flex items-center gap-2">
+                <i data-lucide="gamepad-2"></i> 娱乐终端 (Game Stats)
+            </h2>
+            
+            <div class="tech-border p-6 relative">
+                 <div class="corner-accent corner-tl"></div><div class="corner-accent corner-tr"></div>
+                 <div class="corner-accent corner-bl"></div><div class="corner-accent corner-br"></div>
+                 
+                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-gray-800/40 p-4 rounded border border-gray-700 flex items-center gap-4 group hover:bg-gray-800/60 transition-colors">
+                         <div class="w-12 h-12 bg-yellow-900/50 rounded flex items-center justify-center text-yellow-400">
+                             <i data-lucide="scroll" class="w-6 h-6"></i>
+                         </div>
+                         <div>
+                             <div class="text-white font-bold text-sm">上古卷轴系列</div>
+                             <div class="text-[10px] text-gray-400 font-mono mt-1">
+                                 <span class="text-gray-500">RPG</span> | 
+                                 <i data-lucide="clock" class="w-3 h-3 inline align-middle"></i> 2000h+
+                             </div>
+                         </div>
+                    </div>
+                    
+                    <div class="bg-gray-800/40 p-4 rounded border border-gray-700 flex items-center gap-4 group hover:bg-gray-800/60 transition-colors">
+                         <div class="w-12 h-12 bg-blue-900/50 rounded flex items-center justify-center text-blue-400">
+                             <i data-lucide="rocket" class="w-6 h-6"></i>
+                         </div>
+                         <div>
+                             <div class="text-white font-bold text-sm">星际战甲国际服</div>
+                             <div class="text-[10px] text-gray-400 font-mono mt-1">
+                                 <span class="text-gray-500">Warframe</span> | 
+                                 <i data-lucide="clock" class="w-3 h-3 inline align-middle"></i> 800h+
+                             </div>
+                         </div>
+                    </div>
+
+                    <div class="bg-gray-800/40 p-4 rounded border border-gray-700 flex items-center gap-4 group hover:bg-gray-800/60 transition-colors">
+                         <div class="w-12 h-12 bg-indigo-900/50 rounded flex items-center justify-center text-indigo-400">
+                             <i data-lucide="swords" class="w-6 h-6"></i>
+                         </div>
+                         <div>
+                             <div class="text-white font-bold text-sm">FF14</div>
+                             <div class="text-[10px] text-gray-400 font-mono mt-1">
+                                 <span class="text-neon-green">Online</span> | 
+                                 <i data-lucide="clock" class="w-3 h-3 inline align-middle"></i> 300h+
+                             </div>
+                         </div>
+                    </div>
+                 </div>
+
+                 <div class="border-t border-gray-800 pt-4">
+                     <div class="text-xs text-gray-500 font-mono mb-3 uppercase tracking-widest">/// 历史存档 (Archived Logs)</div>
+                     <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 bg-gray-900 border border-gray-700 rounded text-xs text-gray-300 hover:border-neon-blue hover:text-white transition-colors cursor-default">巫师 (Witcher)</span>
+                        <span class="px-3 py-1 bg-gray-900 border border-gray-700 rounded text-xs text-gray-300 hover:border-red-500 hover:text-white transition-colors cursor-default">鬼泣 (DMC)</span>
+                        <span class="px-3 py-1 bg-gray-900 border border-gray-700 rounded text-xs text-gray-300 hover:border-green-500 hover:text-white transition-colors cursor-default">塞尔达 (Zelda)</span>
+                        <span class="px-3 py-1 bg-gray-900 border border-gray-700 rounded text-xs text-gray-300 hover:border-yellow-500 hover:text-white transition-colors cursor-default">奇迹 (MU)</span>
+                        <span class="px-3 py-1 bg-gray-900 border border-gray-700 rounded text-xs text-gray-300 hover:border-pink-500 hover:text-white transition-colors cursor-default">无限暖暖</span>
+                        <span class="px-3 py-1 bg-gray-900 border border-gray-700 rounded text-xs text-gray-300 hover:border-blue-500 hover:text-white transition-colors cursor-default">LOL</span>
+                        <span class="px-3 py-1 bg-gray-900 border border-gray-700 rounded text-xs text-gray-300 hover:border-gray-500 hover:text-white transition-colors cursor-default">无尽之剑系列</span>
+                        <span class="px-3 py-1 bg-gray-900 border border-gray-700 rounded text-xs text-gray-300 hover:border-orange-500 hover:text-white transition-colors cursor-default">地牢猎手系列</span>
+                        <span class="px-3 py-1 bg-gray-900 border border-gray-700 rounded text-xs text-gray-300 hover:border-purple-500 hover:text-white transition-colors cursor-default">克鲁赛德战记</span>
+                     </div>
+                 </div>
+            </div>
+        </section>
+
+    </main>
+    
+    <button onclick="toggleAITerminal()" class="fixed bottom-6 right-6 z-40 bg-black/80 border border-neon-blue text-neon-blue p-4 rounded-full shadow-[0_0_20px_#00f3ff55] hover:scale-110 transition-transform group flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full border border-neon-blue animate-[spin_4s_linear_infinite] opacity-50"></div>
+        <i data-lucide="bot" class="w-6 h-6 group-hover:text-white transition-colors"></i>
+        <span class="absolute -top-10 right-0 bg-neon-blue text-black text-xs font-bold px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">✨ AI 终端</span>
+    </button>
+
+    <div id="ai-terminal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-md" onclick="toggleAITerminal()"></div>
+        
+        <div class="relative w-full max-w-2xl bg-dark-bg border border-neon-blue rounded-lg shadow-[0_0_50px_#00f3ff22] overflow-hidden flex flex-col h-[600px] animate-[float_6s_ease-in-out_infinite]">
+            <div class="bg-gray-900/90 border-b border-neon-blue/30 p-4 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="cpu" class="text-neon-purple animate-pulse"></i>
+                    <h3 class="font-tech text-white tracking-widest text-sm">A.I. 资产评估协议 <span class="text-neon-green text-xs">V.1.0</span></h3>
+                </div>
+                <button onclick="toggleAITerminal()" class="text-gray-400 hover:text-white"><i data-lucide="x"></i></button>
+            </div>
+
+            <div id="ai-output" class="flex-1 p-6 overflow-y-auto font-mono text-sm space-y-4 bg-black/50">
+                <div class="text-neon-blue mb-4">
+                    > SYSTEM_INIT... SUCCESS<br>
+                    > LOADING_RESUME_DATA... 100%<br>
+                    > 欢迎访问詹薪的个人终端。我是您的 AI 资源规划助手。<br>
+                    > 请输入您想要查询的信息，或描述一个游戏特效需求（如“冰霜巨龙吐息”），我将为您生成<span class="text-neon-gold">美术方案</span>与<span class="text-neon-green">成本预估</span>。
+                </div>
+                </div>
+
+            <div class="p-4 bg-gray-900/90 border-t border-neon-blue/30">
+                <div class="flex gap-2">
+                    <span class="text-neon-green py-2">></span>
+                    <input type="text" id="ai-input" class="w-full bg-transparent border-none text-white focus:ring-0 font-mono placeholder-gray-600" placeholder="输入指令或特效需求..." onkeypress="handleEnter(event)">
+                    <button onclick="sendToGemini()" class="bg-neon-blue/20 hover:bg-neon-blue/40 text-neon-blue px-4 py-2 rounded border border-neon-blue/50 font-tech text-xs transition-colors">
+                        EXECUTE
+                    </button>
+                </div>
+            </div>
+            
+            <div class="absolute inset-0 pointer-events-none bg-[linear-gradient(transparent_50%,rgba(0,243,255,0.02)_50%)] bg-[length:100%_4px]"></div>
+            <div class="absolute top-0 left-0 w-full h-1 bg-neon-blue/20 shadow-[0_0_10px_#00f3ff] animate-scanline pointer-events-none"></div>
+        </div>
+    </div>
+
+    <footer class="border-t border-gray-800 bg-black/50 py-8 mt-12 text-center text-xs text-gray-500 font-ui">
+        <p>系统版本 2.0 | BUILT WITH TAILWIND & GEMINI AI</p>
+        <p class="mt-2">&copy; 2026 詹薪. ALL RIGHTS RESERVED.</p>
+    </footer>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Skill Bar Animation on Scroll
+        document.addEventListener('DOMContentLoaded', () => {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const progressBar = entry.target.querySelector('.skill-bar-fill');
+                        if (progressBar) {
+                            progressBar.style.width = progressBar.getAttribute('data-width');
+                            observer.unobserve(entry.target);
+                        }
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            const statItems = document.querySelectorAll('#stats .space-y-5 > div');
+            statItems.forEach(item => {
+                observer.observe(item);
+            });
+        });
+
+        // AI Terminal Logic
+        const apiKey = ""; // Runtime environment provides the key
+        const terminal = document.getElementById('ai-terminal');
+        const output = document.getElementById('ai-output');
+        const input = document.getElementById('ai-input');
+
+        // Resume Context for the AI
+        const resumeContext = `
+        姓名：詹薪
+        职业：双职业（会计师 + 特效设计师 / 资源策划）
+        核心能力：
+        1. 会计师背景（3年经验）：严谨的数据分析、成本控制、审计。
+        2. 特效设计师（4年经验）：Unity/UE引擎、粒子系统、Shader编写。
+        3. 资源策划（现职）：FF14项目，负责管线搭建、资产排期、美术需求表。
+        成就：时装特效日销售额曾达50万元；获得陕西省轮滑冠军。
+        风格：赛博朋克、数据驱动的艺术。
+        `;
+
+        function toggleAITerminal() {
+            terminal.classList.toggle('hidden');
+            if (!terminal.classList.contains('hidden')) {
+                input.focus();
+            }
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') sendToGemini();
+        }
+
+        async function sendToGemini() {
+            const userText = input.value.trim();
+            if (!userText) return;
+
+            // Display user message
+            appendMessage('USER', userText);
+            input.value = '';
+            
+            // Show loading state
+            const loadingId = appendMessage('SYSTEM', 'CALCULATING_PROBABILITY...', true);
+
+            try {
+                // Construct the prompt
+                const systemInstruction = `
+                你现在是詹薪简历中的智能助手 "ZhanXin_AI"。
+                你需要体现詹薪的两个职业特质：
+                1. 严谨的会计师（关注成本、时间、数据、风险）。
+                2. 创意的特效师（关注视觉表现、引擎技术、美术风格）。
+                
+                基于以下简历信息：${resumeContext}
+                
+                如果用户输入的是一个具体的游戏特效需求（例如“火球术”、“传送门”），请按以下格式输出一个“资产评估报告”：
+                ### 🎨 美术制作方案
+                * **视觉风格**: [描述颜色、形态]
+                * **技术实现**: [列出需要的工具，如Unity Particle System, Shader Graph等]
+                ### 📊 资源评估 (会计师视角)
+                * **预计工时**: [X] 人天
+                * **制作难度**: [低/中/高]
+                * **预算评级**: [低/中/高]
+                
+                如果用户问关于詹薪的问题，请结合简历用幽默且专业的口吻回答。
+                请用中文回答，保持赛博朋克风格的简练。
+                `;
+
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userText }] }],
+                        systemInstruction: { parts: [{ text: systemInstruction }] }
+                    })
+                });
+
+                const data = await response.json();
+                const aiText = data.candidates[0].content.parts[0].text;
+
+                // Remove loading and show result
+                document.getElementById(loadingId).remove();
+                appendMessage('AI_CORE', aiText);
+
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                appendMessage('ERROR', 'CONNECTION_LOST: 请重试。');
+                console.error(error);
+            }
+        }
+
+        function appendMessage(sender, text, isLoading = false) {
+            const div = document.createElement('div');
+            const id = 'msg-' + Date.now();
+            div.id = id;
+            div.className = 'mb-4 animate-fade-in';
+            
+            let senderColor = sender === 'USER' ? 'text-neon-green' : 'text-neon-purple';
+            if (sender === 'ERROR') senderColor = 'text-red-500';
+
+            // Markdown parsing for AI response
+            let contentHtml = text;
+            if (sender === 'AI_CORE') {
+                contentHtml = marked.parse(text);
+            }
+
+            div.innerHTML = `
+                <div class="${senderColor} font-bold text-xs mb-1">[${sender}]</div>
+                <div class="text-gray-300 ${isLoading ? 'animate-pulse' : ''} markdown-content">${contentHtml}</div>
+            `;
+            
+            output.appendChild(div);
+            output.scrollTop = output.scrollHeight;
+            return id;
+        }
+    </script>
+</body>
+</html>
